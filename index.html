@@ -1,22 +1,25 @@
 <!DOCTYPE html>
 <!--
-  STEP 3 — Hero layout + profile photo
+  STEP 4 — Main CV sections (reusable components)
 
   NEW in HTML:
-  - CSS Grid wrapper `.hero__grid` (two columns)
-  - <img src="assets/profile.jpg"> inside a card
-  - Extra sections with id="about" and id="contact" (targets for nav)
+  - .card, .chip, .tags     → reusable UI pieces
+  - <ol class="timeline">   → experience as ordered list
+  - .skills__grid           → two-column skills layout
 
   NEW in CSS:
-  - display: grid
-  - .profile-card (border, radius, shadow)
-  - object-fit: cover on round avatar
+  - Flexbox chips row
+  - Progress bar with custom property --value
+  - Timeline line with ::before
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lotfar Kaes · CV</title>
+  <title>Lotfar Kaes · Senior Full-Stack Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,50 +30,102 @@
     <nav class="container nav" aria-label="Main navigation">
       <a class="brand" href="#home">lotfar.kaes</a>
       <ul class="nav__links">
-        <li><a href="#home">Home</a></li>
         <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
   </header>
 
   <main id="main">
-    <section id="home" class="hero container">
-      <div class="hero__grid">
+    <section id="home" class="hero">
+      <div class="container hero__grid">
         <div>
-          <p class="hero__label">Senior full-stack · 8+ years</p>
+          <p class="eyebrow">CV · Step 4</p>
           <h1 class="hero__name">Lotfar Kaes</h1>
-          <p class="hero__text">
-            Step 3: text on the left, profile card on the right. Your photo lives in
-            <code>assets/profile.jpg</code>.
-          </p>
+          <p class="hero__text">Full-stack developer with 8+ years building web platforms in React, Node.js, and PHP.</p>
         </div>
-
         <aside class="profile-card">
           <div class="profile-card__avatar">
-            <img src="assets/profile.jpg" alt="Portrait of Lotfar Kaes" width="120" height="120">
+            <img src="assets/profile.jpg" alt="Portrait of Lotfar Kaes" width="112" height="112">
           </div>
-          <h2 class="profile-card__name">Lotfar Kaes</h2>
-          <p class="profile-card__role">Full-stack developer</p>
-          <p class="profile-card__location">Hyllie, Malmö</p>
+          <h2>Lotfar Kaes</h2>
+          <p class="muted">Malmö, Sweden</p>
         </aside>
       </div>
     </section>
 
-    <section id="about" class="section container">
-      <h2>About</h2>
-      <p class="section__text">
-        Placeholder section so the About link has somewhere to scroll. Step 4 adds skills and experience here.
-      </p>
+    <section id="about" class="section">
+      <div class="container about__grid">
+        <div>
+          <h2 class="section__title">About me</h2>
+          <p>I combine backend and frontend work: CRM systems, e-commerce, and my own SaaS products.</p>
+        </div>
+        <aside class="card">
+          <h3 class="card__title">Quick facts</h3>
+          <ul class="facts">
+            <li><span>Focus</span><strong>Full-stack</strong></li>
+            <li><span>Experience</span><strong>8+ years</strong></li>
+          </ul>
+        </aside>
+      </div>
+      <div class="container chips">
+        <span class="chip">React</span>
+        <span class="chip">TypeScript</span>
+        <span class="chip">Node.js</span>
+        <span class="chip">Laravel</span>
+      </div>
     </section>
 
-    <section id="contact" class="section section--alt container">
-      <h2>Contact</h2>
-      <p class="section__text">
-        <a href="mailto:lotfar.kaes@gmail.com">lotfar.kaes@gmail.com</a>
-      </p>
+    <section id="skills" class="section section--alt">
+      <div class="container skills__grid">
+        <div class="card">
+          <h2 class="section__title">Skills</h2>
+          <div class="bar">
+            <p class="bar__label">React &amp; Next.js <b>95%</b></p>
+            <div class="bar__track"><span class="bar__fill" style="--value:95%"></span></div>
+          </div>
+          <div class="bar">
+            <p class="bar__label">Node.js &amp; APIs <b>90%</b></p>
+            <div class="bar__track"><span class="bar__fill" style="--value:90%"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="section">
+      <div class="container">
+        <h2 class="section__title">Experience</h2>
+        <ol class="timeline">
+          <li>
+            <p class="timeline__when">2026 — present</p>
+            <h3>Independent developer · SaaS products</h3>
+            <p class="muted">Next.js, PostgreSQL, LLM integrations.</p>
+            <ul class="tags"><li>Next.js</li><li>SaaS</li></ul>
+          </li>
+          <li>
+            <p class="timeline__when">2017 — 2025</p>
+            <h3>Software developer · Vessinge IT</h3>
+            <p class="muted">CRM, e-commerce, and business systems.</p>
+            <ul class="tags"><li>Laravel</li><li>Vue.js</li></ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="contact" class="section section--alt">
+      <div class="container card">
+        <h2 class="section__title">Contact</h2>
+        <p><a href="mailto:lotfar.kaes@gmail.com">lotfar.kaes@gmail.com</a></p>
+        <p><a href="assets/Lotfar_Kaes_CV.pdf">Download PDF CV</a></p>
+      </div>
     </section>
   </main>
+
+  <footer class="footer container">
+    <p class="muted">Step 4 · Step 5 adds the full design, EN/SV, and animations.</p>
+  </footer>
 
 </body>
 </html>
