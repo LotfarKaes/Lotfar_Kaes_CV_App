@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <!--
-  STEP 2 — Navigation
+  STEP 3 — Hero layout + profile photo
 
   NEW in HTML:
-  - <header> + <nav>     → top menu bar
-  - <a href="#home">     → same-page jump (hash links)
-  - .skip-link           → accessibility: jump to <main>
+  - CSS Grid wrapper `.hero__grid` (two columns)
+  - <img src="assets/profile.jpg"> inside a card
+  - Extra sections with id="about" and id="contact" (targets for nav)
 
   NEW in CSS:
-  - position: fixed on header
-  - display: flex on .nav
-  - scroll-padding-top   → section titles not hidden under fixed nav
+  - display: grid
+  - .profile-card (border, radius, shadow)
+  - object-fit: cover on round avatar
 -->
 <html lang="en">
 <head>
@@ -34,15 +34,42 @@
     </nav>
   </header>
 
-  <main id="main" class="container">
-    <section id="home" class="hero">
-      <p class="hero__label">Senior full-stack developer</p>
-      <h1 class="hero__name">Lotfar Kaes</h1>
-      <p class="hero__text">
-        Step 2: the menu stays at the top while you scroll. Click About or Contact to jump.
+  <main id="main">
+    <section id="home" class="hero container">
+      <div class="hero__grid">
+        <div>
+          <p class="hero__label">Senior full-stack · 8+ years</p>
+          <h1 class="hero__name">Lotfar Kaes</h1>
+          <p class="hero__text">
+            Step 3: text on the left, profile card on the right. Your photo lives in
+            <code>assets/profile.jpg</code>.
+          </p>
+        </div>
+
+        <aside class="profile-card">
+          <div class="profile-card__avatar">
+            <img src="assets/profile.jpg" alt="Portrait of Lotfar Kaes" width="120" height="120">
+          </div>
+          <h2 class="profile-card__name">Lotfar Kaes</h2>
+          <p class="profile-card__role">Full-stack developer</p>
+          <p class="profile-card__location">Hyllie, Malmö</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about" class="section container">
+      <h2>About</h2>
+      <p class="section__text">
+        Placeholder section so the About link has somewhere to scroll. Step 4 adds skills and experience here.
       </p>
     </section>
 
+    <section id="contact" class="section section--alt container">
+      <h2>Contact</h2>
+      <p class="section__text">
+        <a href="mailto:lotfar.kaes@gmail.com">lotfar.kaes@gmail.com</a>
+      </p>
+    </section>
   </main>
 
 </body>
