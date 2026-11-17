@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <!--
-  STEP 1 — Foundation (beginner)
+  STEP 2 — Navigation
 
-  You only need three ideas:
-  1. <head>     → settings for the browser (title, link to CSS)
-  2. <main>     → the real page content (one visible section)
-  3. class names → hooks for CSS (e.g. .container, .hero__name)
+  NEW in HTML:
+  - <header> + <nav>     → top menu bar
+  - <a href="#home">     → same-page jump (hash links)
+  - .skip-link           → accessibility: jump to <main>
 
-  Next step (02): we add a <header> with navigation links.
+  NEW in CSS:
+  - position: fixed on header
+  - display: flex on .nav
+  - scroll-padding-top   → section titles not hidden under fixed nav
 -->
 <html lang="en">
 <head>
@@ -18,15 +21,28 @@
 </head>
 <body>
 
-  <main class="container">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main navigation">
+      <a class="brand" href="#home">lotfar.kaes</a>
+      <ul class="nav__links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
     <section id="home" class="hero">
       <p class="hero__label">Senior full-stack developer</p>
       <h1 class="hero__name">Lotfar Kaes</h1>
       <p class="hero__text">
-        I build scalable websites with HTML, CSS, and JavaScript.
-        This page will grow step by step — you are on <strong>step 1</strong>.
+        Step 2: the menu stays at the top while you scroll. Click About or Contact to jump.
       </p>
     </section>
+
   </main>
 
 </body>
