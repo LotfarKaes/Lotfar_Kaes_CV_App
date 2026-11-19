@@ -1,6 +1,5 @@
 # Moved
 
-The git + learning steps are now in **`BUILD-GUIDE.md`**.
+Use **`BUILD-GUIDE.md`** — **7 steps** (split at about/skills, experience, projects/education, then full site).
 
-Your project **starts at step 1** (small `index.html` + `style.css` in the root).  
-The finished site is in **`steps/05-complete/`** and **`_reference/full/`**.
+Finished code: **`steps/07-complete/`**

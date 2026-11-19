@@ -1,131 +1,843 @@
 <!DOCTYPE html>
 <!--
-  STEP 4 — Main CV sections (reusable components)
+  ═══════════════════════════════════════════════════════════════════════
+  LOTFAR KAES — CV WEBSITE (index.html)
+  ═══════════════════════════════════════════════════════════════════════
+  HOW THIS FILE IS ORGANIZED (read top → bottom):
 
-  NEW in HTML:
-  - .card, .chip, .tags     → reusable UI pieces
-  - <ol class="timeline">   → experience as ordered list
-  - .skills__grid           → two-column skills layout
+  1. <head>     Meta, fonts, link to style.css
+  2. SVG sprite One hidden <svg> with <symbol> icons — reuse via <use href="#icon-…">
+  3. <header>   Fixed nav: brand, anchor links, EN/SV toggle, theme, mobile burger
+  4. <main>     Six sections, each with id= for hash links (#about, #skills, …)
+     - #home     Hero + profile card + typing line
+     - marquee   Scrolling tech strip (decorative)
+     - #about    Text + quick facts card
+     - #skills   Progress bars + tool chips
+     - #experience  Timeline (<ol>)
+     - #projects    Project cards (<article>)
+     - #education   Degree + languages
+     - #contact     Email rows + quote card
+  5. <footer>   Brand + copyright
+  6. Scripts    i18n.js (translations) + small vanilla JS (theme, menu, reveal)
 
-  NEW in CSS:
-  - Flexbox chips row
-  - Progress bar with custom property --value
-  - Timeline line with ::before
+  NAMING: Block__element — e.g. hero__name, profile-card__avatar (BEM-like).
+  i18n:   data-i18n="key" on text; strings live in i18n.js (default language: EN).
+  ═══════════════════════════════════════════════════════════════════════
 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lotfar Kaes · Senior Full-Stack Developer</title>
+  <meta name="description" content="CV of Lotfar Kaes — senior software developer with 8+ years building React, Next.js, Node.js and scalable web platforms. Based in Malmö.">
+  <meta name="theme-color" content="#FAF7F1">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%233E6B4F'/%3E%3Ctext x='50' y='68' font-size='48' text-anchor='middle' fill='%23FAF7F1' font-family='Georgia, serif' font-style='italic'%3EL%3C/text%3E%3C/svg%3E">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- ─── ICON SPRITE (draw once, use everywhere) ─── -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="icon-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+    </symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11Z"/>
+      <circle cx="12" cy="10" r="2.5"/>
+    </symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 21h16"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M5 15V5a2 2 0 0 1 2-2h10"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4 12.5 5 5L20 6.5"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4h6v6"/><path d="M20 4 11 13"/>
+      <path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="icon-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20V5"/><path d="m6 11 6-6 6 6"/>
+    </symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>
+    </symbol>
+    <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+    </symbol>
+    <symbol id="icon-grad-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m2 10 10-5 10 5-10 5-10-5Z"/>
+      <path d="M6 12.5V17c0 1.66 2.69 3 6 3s6-1.34 6-3v-4.5"/>
+    </symbol>
+    <symbol id="icon-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="9" r="5.5"/>
+      <path d="m8.7 13.5-1.2 7 4.5-2.7 4.5 2.7-1.2-7"/>
+    </symbol>
+    <symbol id="icon-linkedin" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/>
+    </symbol>
+  </svg>
 
+  <!-- Accessibility: keyboard users jump past the nav to <main> -->
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <!-- ─── FIXED HEADER (Flexbox: brand | links | actions) ─── -->
   <header class="site-header">
-    <nav class="container nav" aria-label="Main navigation">
-      <a class="brand" href="#home">lotfar.kaes</a>
+    <nav class="container nav" data-i18n-aria="nav.label" aria-label="Main navigation">
+      <a class="brand" href="#home">
+        <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+        <span>lotfar<em>.</em>kaes</span>
+      </a>
+
       <ul class="nav__links">
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a class="nav__link" href="#about" data-i18n="nav.about">About</a></li>
+        <li><a class="nav__link" href="#skills" data-i18n="nav.skills">Skills</a></li>
+        <li><a class="nav__link" href="#experience" data-i18n="nav.experience">Experience</a></li>
+        <li><a class="nav__link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+        <li><a class="nav__link" href="#contact" data-i18n="nav.contact">Contact</a></li>
+        <li class="nav__lang-item">
+          <div class="lang-toggle" role="group" data-i18n-aria="lang.group" aria-label="Choose language">
+            <button type="button" class="lang-toggle__btn is-active" data-lang="en" aria-pressed="true">
+              <svg class="lang-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="6"/></svg>
+              <span>EN</span>
+            </button>
+            <button type="button" class="lang-toggle__btn" data-lang="sv" aria-pressed="false">
+              <svg class="lang-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#006AA7"/><rect x="16" width="8" height="40" fill="#FECC00"/><rect y="16" width="60" height="8" fill="#FECC00"/></svg>
+              <span>SV</span>
+            </button>
+          </div>
+        </li>
       </ul>
+
+      <div class="nav__actions">
+        <div class="lang-toggle lang-toggle--mobile" role="group" data-i18n-aria="lang.group" aria-label="Choose language">
+          <button type="button" class="lang-toggle__btn is-active" data-lang="en" aria-pressed="true">
+            <svg class="lang-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="6"/></svg>
+            <span>EN</span>
+          </button>
+          <button type="button" class="lang-toggle__btn" data-lang="sv" aria-pressed="false">
+            <svg class="lang-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#006AA7"/><rect x="16" width="8" height="40" fill="#FECC00"/><rect y="16" width="60" height="8" fill="#FECC00"/></svg>
+            <span>SV</span>
+          </button>
+        </div>
+        <button class="icon-btn" id="themeToggle" type="button" data-i18n-aria="theme.label" title="Toggle theme" aria-label="Toggle dark mode">
+          <svg class="icon icon--moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <svg class="icon icon--sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+        </button>
+        <button class="icon-btn nav__burger" id="navToggle" type="button"
+                data-i18n-aria="menu.open" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </nav>
+
+    <!-- Mobile-only links (visible when .site-header has class .menu-open) -->
+    <div class="mobile-menu" id="mobileMenu">
+      <a class="mobile-menu__link" href="#about" data-i18n="nav.about">About</a>
+      <a class="mobile-menu__link" href="#skills" data-i18n="nav.skills">Skills</a>
+      <a class="mobile-menu__link" href="#experience" data-i18n="nav.experience">Experience</a>
+      <a class="mobile-menu__link" href="#projects" data-i18n="nav.projects">Projects</a>
+      <a class="mobile-menu__link" href="#education" data-i18n="nav.education">Education</a>
+      <a class="mobile-menu__link" href="#contact" data-i18n="nav.contact">Contact</a>
+      <div class="mobile-menu__foot">
+        <a class="btn btn--primary" href="mailto:lotfar.kaes@gmail.com">
+          <span data-i18n="menu.cta">Get in touch</span>
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </a>
+      </div>
+    </div>
   </header>
 
   <main id="main">
-    <section id="home" class="hero">
+
+    <!-- ─── HERO: CSS Grid (text column + profile card). Blobs = pure CSS decoration ─── -->
+    <section class="hero" id="home">
+      <div class="blob blob--a" aria-hidden="true"></div>
+      <div class="blob blob--b" aria-hidden="true"></div>
+
       <div class="container hero__grid">
-        <div>
-          <p class="eyebrow">CV · Step 4</p>
-          <h1 class="hero__name">Lotfar Kaes</h1>
-          <p class="hero__text">Full-stack developer with 8+ years building web platforms in React, Node.js, and PHP.</p>
-        </div>
-        <aside class="profile-card">
-          <div class="profile-card__avatar">
-            <img src="assets/profile.jpg" alt="Portrait of Lotfar Kaes" width="112" height="112">
-          </div>
-          <h2>Lotfar Kaes</h2>
-          <p class="muted">Malmö, Sweden</p>
-        </aside>
-      </div>
-    </section>
+        <div class="hero__content">
+          <p class="hero__badge" data-reveal>
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span data-i18n="hero.badge">Senior full-stack · 8+ years</span>
+          </p>
 
-    <section id="about" class="section">
-      <div class="container about__grid">
-        <div>
-          <h2 class="section__title">About me</h2>
-          <p>I combine backend and frontend work: CRM systems, e-commerce, and my own SaaS products.</p>
-        </div>
-        <aside class="card">
-          <h3 class="card__title">Quick facts</h3>
-          <ul class="facts">
-            <li><span>Focus</span><strong>Full-stack</strong></li>
-            <li><span>Experience</span><strong>8+ years</strong></li>
+          <h1 class="hero__name" data-reveal style="--d:.08s" data-i18n-html="hero.greeting">
+            Hi, I'm <span class="swash">Lotfar Kaes</span><span class="dot">.</span>
+          </h1>
+
+          <p class="hero__role" data-reveal style="--d:.16s">
+            <span aria-hidden="true"><span id="typed">builds scalable web platforms.</span><span class="caret"></span></span>
+          </p>
+
+          <p class="hero__summary" data-reveal style="--d:.24s" data-i18n="hero.summary">
+            I combine solid backends with fast interfaces in React, Next.js and TypeScript. Over eight years I've shipped CRM, e-commerce and business systems — and today I build my own products with AI and cloud tech.
+          </p>
+
+          <div class="hero__cta" data-reveal style="--d:.32s">
+            <a class="btn btn--primary" href="#contact">
+              <span data-i18n="hero.ctaContact">Get in touch</span>
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+            </a>
+            <a class="btn btn--ghost" href="assets/Lotfar_Kaes_CV.pdf" download="Lotfar_Kaes_CV.pdf">
+              <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+              <span data-i18n="hero.ctaPdf">Download CV (PDF)</span>
+            </a>
+          </div>
+
+          <ul class="hero__socials" data-reveal style="--d:.4s">
+            <li>
+              <a class="icon-btn" href="https://www.linkedin.com/in/lotfar-kaes" target="_blank" rel="noopener" data-i18n-aria="hero.altLinkedIn" aria-label="LinkedIn profile">
+                <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a class="icon-btn" href="mailto:lotfar.kaes@gmail.com" data-i18n-aria="hero.altEmail" aria-label="Send email">
+                <svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a class="icon-btn" href="tel:+46723264877" data-i18n-aria="hero.altPhone" aria-label="Call me">
+                <svg class="icon" aria-hidden="true"><use href="#icon-phone"></use></svg>
+              </a>
+            </li>
           </ul>
-        </aside>
+        </div>
+
+        <div class="hero__visual" data-reveal style="--d:.3s">
+          <div class="profile-card">
+            <div class="profile-card__avatar">
+              <img src="assets/profile.jpg" data-i18n-alt="hero.altPhoto" alt="Portrait of Lotfar Kaes" width="112" height="112" loading="eager">
+            </div>
+            <h2 class="profile-card__name">Lotfar Kaes</h2>
+            <p class="profile-card__role" data-i18n="hero.role">Senior Software Developer · Full-stack</p>
+            <ul class="profile-card__stats">
+              <li><strong>8+</strong><span data-i18n="hero.stat1">years experience</span></li>
+              <li><strong>Fullstack</strong><span data-i18n="hero.stat2">React &amp; Node</span></li>
+              <li><strong>SaaS</strong><span data-i18n="hero.stat3">own products</span></li>
+            </ul>
+            <p class="profile-card__note">
+              <svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+              Hyllie, Malmö
+            </p>
+          </div>
+          <p class="float-chip float-chip--one" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>
+            React · Next.js
+          </p>
+          <p class="float-chip float-chip--two" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cloud"></use></svg>
+            <span data-i18n="hero.floatCloud">AI &amp; cloud</span>
+          </p>
+        </div>
       </div>
-      <div class="container chips">
-        <span class="chip">React</span>
-        <span class="chip">TypeScript</span>
-        <span class="chip">Node.js</span>
-        <span class="chip">Laravel</span>
+
+      <div class="hero__scroll" aria-hidden="true"><span class="hero__scroll-wheel"></span></div>
+    </section>
+
+    <!-- Infinite horizontal scroll — CSS animation on .marquee__track (see style.css §6) -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <ul class="marquee__group">
+          <li>Next.js</li><li class="dot-sep"></li>
+          <li>React</li><li class="dot-sep"></li>
+          <li>TypeScript</li><li class="dot-sep"></li>
+          <li>Node.js</li><li class="dot-sep"></li>
+          <li>Tailwind CSS</li><li class="dot-sep"></li>
+          <li>PostgreSQL</li><li class="dot-sep"></li>
+          <li>Vue.js</li><li class="dot-sep"></li>
+          <li>Laravel</li><li class="dot-sep"></li>
+          <li>Docker</li><li class="dot-sep"></li>
+        </ul>
+        <ul class="marquee__group">
+          <li>Next.js</li><li class="dot-sep"></li>
+          <li>React</li><li class="dot-sep"></li>
+          <li>TypeScript</li><li class="dot-sep"></li>
+          <li>Node.js</li><li class="dot-sep"></li>
+          <li>Tailwind CSS</li><li class="dot-sep"></li>
+          <li>PostgreSQL</li><li class="dot-sep"></li>
+          <li>Vue.js</li><li class="dot-sep"></li>
+          <li>Laravel</li><li class="dot-sep"></li>
+          <li>Docker</li><li class="dot-sep"></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- data-num="01" → big ghost number in CSS via section::before -->
+    <section class="section" id="about" data-num="01">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow" data-i18n="about.eyebrow">( 01 ) — About</p>
+          <h2 class="section__title" data-i18n-html="about.title">Who I am and <em>how I work</em></h2>
+        </header>
+
+        <div class="about__grid">
+          <div class="about__text" data-reveal>
+            <p data-i18n="about.p1">As a full-stack developer I've built scalable web platforms and business-critical systems for over eight years. I combine PHP, C#/.NET and Node.js backends with modern front ends in React, Next.js, Vue.js, TypeScript and Tailwind.</p>
+            <p data-i18n="about.p2">At Vessinge IT I led development of CRM, e-commerce, HR and property systems. I designed APIs and microservices, talked requirements with clients and turned them into software people actually enjoy using.</p>
+            <p data-i18n="about.p3">Since early 2026 I run my own SaaS products from idea to production — with LLM integration, cloud hosting and a stack I know deeply: Next.js, Prisma, PostgreSQL and Git.</p>
+          </div>
+
+          <aside class="card facts" data-reveal style="--d:.15s" data-i18n-aria="about.factsLabel" aria-label="Quick facts">
+            <h3 class="facts__title">
+              <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+              <span data-i18n="about.factsTitle">Quick facts</span>
+            </h3>
+            <ul class="facts__list">
+              <li><span data-i18n="about.factName">Name</span><strong>Lotfar Kaes</strong></li>
+              <li><span data-i18n="about.factLive">Based in</span><strong>Hyllie, Malmö</strong></li>
+              <li><span data-i18n="about.factLang">Languages</span><strong data-i18n="about.factLangVal">Swedish · English</strong></li>
+              <li><span data-i18n="about.factFocus">Focus</span><strong>Fullstack &amp; SaaS</strong></li>
+              <li><span data-i18n="about.factWork">Ways of working</span><strong>Agilt · TDD · SCRUM</strong></li>
+            </ul>
+          </aside>
+        </div>
+
+        <ul class="chips" data-reveal>
+          <li class="chip chip--soft" data-i18n="about.chip1">Client-focused</li>
+          <li class="chip chip--soft" data-i18n="about.chip2">Code review &amp; TDD</li>
+          <li class="chip chip--soft" data-i18n="about.chip3">API design</li>
+          <li class="chip chip--soft" data-i18n="about.chip4">Team player</li>
+        </ul>
       </div>
     </section>
 
-    <section id="skills" class="section section--alt">
-      <div class="container skills__grid">
-        <div class="card">
-          <h2 class="section__title">Skills</h2>
-          <div class="bar">
-            <p class="bar__label">React &amp; Next.js <b>95%</b></p>
-            <div class="bar__track"><span class="bar__fill" style="--value:95%"></span></div>
+    <!-- section--alt = alternate background band. Bars fill when .in-view (IntersectionObserver) -->
+    <section class="section section--alt" id="skills" data-num="02">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow" data-i18n="skills.eyebrow">( 02 ) — Tech</p>
+          <h2 class="section__title" data-i18n-html="skills.title">Tools I use <em>every day</em></h2>
+        </header>
+
+        <div class="skills__grid">
+          <div class="card skill-bars" data-reveal>
+            <h3 class="card__title" data-i18n="skills.core">Core skills</h3>
+            <ul>
+              <li class="bar">
+                <p class="bar__top"><span>React, Next.js &amp; TypeScript</span><b>95%</b></p>
+                <div class="bar__track"><span class="bar__fill" style="--value:95%"></span></div>
+              </li>
+              <li class="bar">
+                <p class="bar__top"><span data-i18n="skills.bar2">Node.js, APIs & microservices</span><b>90%</b></p>
+                <div class="bar__track"><span class="bar__fill" style="--value:90%"></span></div>
+              </li>
+              <li class="bar">
+                <p class="bar__top"><span>PHP (Laravel) &amp; C# / .NET</span><b>88%</b></p>
+                <div class="bar__track"><span class="bar__fill" style="--value:88%"></span></div>
+              </li>
+              <li class="bar">
+                <p class="bar__top"><span data-i18n="skills.bar4">Vue.js & responsive front end</span><b>85%</b></p>
+                <div class="bar__track"><span class="bar__fill" style="--value:85%"></span></div>
+              </li>
+              <li class="bar">
+                <p class="bar__top"><span>PostgreSQL, MySQL &amp; Prisma</span><b>85%</b></p>
+                <div class="bar__track"><span class="bar__fill" style="--value:85%"></span></div>
+              </li>
+            </ul>
+            <p class="skill-bars__hint" data-i18n="skills.barHint">Percentages reflect real-world experience — not an exam score.</p>
           </div>
-          <div class="bar">
-            <p class="bar__label">Node.js &amp; APIs <b>90%</b></p>
-            <div class="bar__track"><span class="bar__fill" style="--value:90%"></span></div>
+
+          <div class="skills__side">
+            <div class="card" data-reveal style="--d:.12s">
+              <h3 class="card__title" data-i18n="skills.stack">Stack &amp; tools</h3>
+              <ul class="chips">
+                <li class="chip">Tailwind CSS</li>
+                <li class="chip">Prisma</li>
+                <li class="chip">Docker</li>
+                <li class="chip">Git</li>
+                <li class="chip">Linux</li>
+                <li class="chip">CI/CD</li>
+                <li class="chip">REST-API</li>
+                <li class="chip">LLM-API</li>
+                <li class="chip">jQuery</li>
+                <li class="chip">SQL Server</li>
+              </ul>
+            </div>
+            <div class="card" data-reveal style="--d:.2s">
+              <h3 class="card__title" data-i18n="skills.aiTitle">AI &amp; cloud</h3>
+              <p class="card__text" data-i18n="skills.aiText">
+                I integrate LLM APIs and cloud services into products — from prompt design to deploy — so users get smart, automated workflows.
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="experience" class="section">
+    <!-- Timeline: ordered list <ol> + vertical line in CSS (.timeline::before) -->
+    <section class="section" id="experience" data-num="03">
       <div class="container">
-        <h2 class="section__title">Experience</h2>
+        <header class="section__head" data-reveal>
+          <p class="eyebrow" data-i18n="experience.eyebrow">( 03 ) — Experience</p>
+          <h2 class="section__title" data-i18n-html="experience.title">Where I've <em>built</em></h2>
+        </header>
+
         <ol class="timeline">
-          <li>
-            <p class="timeline__when">2026 — present</p>
-            <h3>Independent developer · SaaS products</h3>
-            <p class="muted">Next.js, PostgreSQL, LLM integrations.</p>
-            <ul class="tags"><li>Next.js</li><li>SaaS</li></ul>
+          <li class="timeline__item" data-reveal>
+            <p class="timeline__when" data-i18n="experience.e1when">Jan 2026 — present</p>
+            <h3 class="timeline__role" data-i18n-html="experience.e1role">Independent software developer <span class="at">· Self-employed</span></h3>
+            <p class="timeline__desc" data-i18n="experience.e1desc">
+              I design, build and operate my own SaaS products end to end. Stack: Next.js, React, Node.js, Tailwind, Prisma, PostgreSQL, TypeScript and Git. LLM and cloud services where they make the product better.
+            </p>
+            <ul class="tags">
+              <li>Next.js</li><li>SaaS</li><li>LLM-integration</li>
+            </ul>
           </li>
-          <li>
-            <p class="timeline__when">2017 — 2025</p>
-            <h3>Software developer · Vessinge IT</h3>
-            <p class="muted">CRM, e-commerce, and business systems.</p>
-            <ul class="tags"><li>Laravel</li><li>Vue.js</li></ul>
+          <li class="timeline__item" data-reveal style="--d:.1s">
+            <p class="timeline__when" data-i18n="experience.e2when">Dec 2017 — Nov 2025</p>
+            <h3 class="timeline__role" data-i18n-html="experience.e2role">Software developer <span class="at">· Vessinge IT, Malmö</span></h3>
+            <p class="timeline__desc" data-i18n="experience.e2desc">
+              I led full-stack delivery of business systems: CRM, e-commerce, HR and property platforms. Backend in Laravel and C#, front end in Vue and React, faster releases with Docker and Linux. Code review, refactoring and TDD were part of daily work.
+            </p>
+            <ul class="tags">
+              <li>Laravel</li><li>Vue.js</li><li>Docker</li><li>TDD</li>
+            </ul>
+          </li>
+          <li class="timeline__item" data-reveal style="--d:.2s">
+            <p class="timeline__when" data-i18n="experience.e3when">Nov 2016 — Jun 2017</p>
+            <h3 class="timeline__role" data-i18n-html="experience.e3role">Systems developer <span class="at">· Barkfors Fleet AB, Malmö</span></h3>
+            <p class="timeline__desc" data-i18n="experience.e3desc">
+              I improved a transport management system for fleet operators. C#, SQL, MVC/MVVM and responsive UI with HTML, CSS, JavaScript and jQuery — including Telerik Kendo and DevExpress.
+            </p>
+            <ul class="tags">
+              <li>C#</li><li>MVC</li><li>jQuery</li>
+            </ul>
           </li>
         </ol>
       </div>
     </section>
 
-    <section id="contact" class="section section--alt">
-      <div class="container card">
-        <h2 class="section__title">Contact</h2>
-        <p><a href="mailto:lotfar.kaes@gmail.com">lotfar.kaes@gmail.com</a></p>
-        <p><a href="assets/Lotfar_Kaes_CV.pdf">Download PDF CV</a></p>
+    <section class="section section--alt" id="projects" data-num="04">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow" data-i18n="projects.eyebrow">( 04 ) — Projects</p>
+          <h2 class="section__title" data-i18n-html="projects.title">Products I'm <em>building</em></h2>
+        </header>
+
+        <div class="projects__grid">
+          <article class="project" data-reveal>
+            <div class="project__cover project__cover--bloom">
+              <span class="project__glyph">flow.</span>
+              <svg class="project__leaf" aria-hidden="true"><use href="#icon-cloud"></use></svg>
+            </div>
+            <div class="project__body">
+              <h3 class="project__title">SvenskaFlow</h3>
+              <p class="project__desc" data-i18n="projects.p1desc">
+                My own SaaS product in active development. Modern web stack focused on usability and scalable cloud architecture.
+              </p>
+              <ul class="tags">
+                <li>Next.js</li><li>React</li><li>TypeScript</li>
+              </ul>
+              <div class="project__links">
+                <a class="project__link" href="https://svenskaflow.se" target="_blank" rel="noopener">
+                  <span data-i18n="projects.p1link">Visit site</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project" data-reveal style="--d:.1s">
+            <div class="project__cover project__cover--wander">
+              <span class="project__glyph">bloom.</span>
+              <svg class="project__leaf" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+            </div>
+            <div class="project__body">
+              <h3 class="project__title">Bloomkini</h3>
+              <p class="project__desc" data-i18n="projects.p2desc">
+                E-commerce product platform I develop and operate — from concept to production, with the same full-stack approach as my other SaaS work.
+              </p>
+              <ul class="tags">
+                <li>Fullstack</li><li>E-handel</li><li>Node.js</li>
+              </ul>
+              <div class="project__links">
+                <a class="project__link" href="https://bloomkini.com" target="_blank" rel="noopener">
+                  <span data-i18n="projects.p1link">Visit site</span>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="project" data-reveal style="--d:.2s">
+            <div class="project__cover project__cover--pulse">
+              <span class="project__glyph">CRM+</span>
+              <svg class="project__leaf" aria-hidden="true"><use href="#icon-code"></use></svg>
+            </div>
+            <div class="project__body">
+              <h3 class="project__title" data-i18n="projects.p3title">Enterprise platforms · Vessinge IT</h3>
+              <p class="project__desc" data-i18n="projects.p3desc">
+                Custom CRM, HR and property systems for clients. API and microservice architecture that handles growing data and parallel user flows.
+              </p>
+              <ul class="tags">
+                <li>Laravel</li><li>Vue.js</li><li>API-design</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="education" data-num="05">
+      <div class="container">
+        <header class="section__head" data-reveal>
+          <p class="eyebrow" data-i18n="education.eyebrow">( 05 ) — Education</p>
+          <h2 class="section__title" data-i18n-html="education.title">Formal <em>background</em></h2>
+        </header>
+
+        <div class="edu__grid">
+          <article class="card edu" data-reveal>
+            <div class="edu__icon">
+              <svg class="icon" aria-hidden="true"><use href="#icon-grad-cap"></use></svg>
+            </div>
+            <div class="edu__content">
+              <h3 class="edu__title" data-i18n="education.degree">B.Sc. Software Development</h3>
+              <p class="edu__org" data-i18n="education.school">Kristianstad University</p>
+              <p class="edu__meta">2013 — 2016</p>
+              <p class="edu__note" data-i18n="education.note">
+                Foundation in programming, systems design and web development — the base I've built on in every role since.
+              </p>
+            </div>
+          </article>
+
+          <article class="card edu" data-reveal style="--d:.12s">
+            <div class="edu__icon">
+              <svg class="icon" aria-hidden="true"><use href="#icon-award"></use></svg>
+            </div>
+            <div class="edu__content">
+              <h3 class="edu__title" data-i18n="education.langTitle">Languages</h3>
+              <p class="edu__org" data-i18n="education.langOrg">Everyday and professional communication</p>
+              <ul class="edu__list">
+                <li data-i18n-html="education.langSv"><strong>Swedish</strong> — intermediate (improving in practice)</li>
+                <li data-i18n-html="education.langEn"><strong>English</strong> — professional working level</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" data-num="06">
+      <div class="blob blob--c" aria-hidden="true"></div>
+      <div class="container contact__grid">
+        <div class="contact__info" data-reveal>
+          <header class="section__head">
+            <p class="eyebrow" data-i18n="contact.eyebrow">( 06 ) — Contact</p>
+            <h2 class="section__title" data-i18n-html="contact.title">Let's <em>talk</em></h2>
+          </header>
+          <p class="contact__lead" data-i18n="contact.lead">
+            Feel free to email or call if you're looking for a senior full-stack developer, want to collaborate on a project or just talk tech.
+          </p>
+          <ul class="contact__list">
+            <li class="contact__row">
+              <span class="contact__iconbox">
+                <svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg>
+              </span>
+              <span class="contact__data">
+                <span data-i18n="contact.email">Email</span>
+                <strong>lotfar.kaes@gmail.com</strong>
+              </span>
+              <button class="icon-btn icon-btn--sm copy-btn" type="button"
+                      data-email="lotfar.kaes@gmail.com" data-i18n-aria="contact.copy" aria-label="Copy email address">
+                <svg class="icon icon--copy" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                <svg class="icon icon--check" aria-hidden="true"><use href="#icon-check"></use></svg>
+              </button>
+            </li>
+            <li class="contact__row">
+              <span class="contact__iconbox">
+                <svg class="icon" aria-hidden="true"><use href="#icon-phone"></use></svg>
+              </span>
+              <span class="contact__data">
+                <span data-i18n="contact.phone">Phone</span>
+                <strong><a href="tel:+46723264877">072-326 48 77</a></strong>
+              </span>
+            </li>
+            <li class="contact__row">
+              <span class="contact__iconbox">
+                <svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+              </span>
+              <span class="contact__data">
+                <span data-i18n="contact.location">Location</span>
+                <strong>Hyllie, Malmö</strong>
+              </span>
+            </li>
+            <li class="contact__row">
+              <span class="contact__iconbox">
+                <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>
+              </span>
+              <span class="contact__data">
+                <span>LinkedIn</span>
+                <strong><a href="https://www.linkedin.com/in/lotfar-kaes" target="_blank" rel="noopener">linkedin.com/in/lotfar-kaes</a></strong>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <aside class="contact__card" data-reveal style="--d:.15s">
+          <p class="contact__quote" data-i18n="contact.quote">"I like turning complex needs into software people actually want to use."</p>
+          <a class="btn btn--primary" href="mailto:lotfar.kaes@gmail.com">
+            <span data-i18n="contact.send">Send email</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </a>
+          <a class="btn btn--ghost" href="assets/Lotfar_Kaes_CV.pdf" download="Lotfar_Kaes_CV.pdf">
+            <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+            <span data-i18n="contact.pdf">Download PDF CV</span>
+          </a>
+        </aside>
       </div>
     </section>
   </main>
 
-  <footer class="footer container">
-    <p class="muted">Step 4 · Step 5 adds the full design, EN/SV, and animations.</p>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a class="brand brand--footer" href="#home">
+        <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+        <span>lotfar<em>.</em>kaes</span>
+      </a>
+      <p class="footer__note">
+        © <span id="year">2026</span> Lotfar Kaes · <span data-i18n="footer">Built with HTML, CSS and a little JavaScript.</span>
+      </p>
+    </div>
   </footer>
 
+  <button class="to-top" id="toTop" type="button" data-i18n-aria="toTop" aria-label="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg>
+  </button>
+
+  <!-- Translations (EN/SV). Then optional JS: no libraries required. -->
+  <script src="i18n.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var prefersReduced =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var root = document.documentElement;
+      var burger = document.getElementById("navToggle");
+      var currentLang = "en";
+      var typedRoles = CVI18n.COPY.en.hero.typed.slice();
+      var typeTimer = null;
+
+      function menuLabel(open) {
+        var pack = CVI18n.COPY[currentLang] || CVI18n.COPY.en;
+        burger.setAttribute("aria-label", open ? pack.menu.close : pack.menu.open);
+      }
+      var themeBtn = document.getElementById("themeToggle");
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+
+      if (savedTheme) {
+        root.dataset.theme = savedTheme;
+      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        root.dataset.theme = "dark";
+      }
+
+      themeBtn.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
+
+      var header = document.querySelector(".site-header");
+      var menu = document.getElementById("mobileMenu");
+
+      function closeMenu() {
+        header.classList.remove("menu-open");
+        burger.setAttribute("aria-expanded", "false");
+        menuLabel(false);
+      }
+
+      burger.addEventListener("click", function () {
+        var open = header.classList.toggle("menu-open");
+        burger.setAttribute("aria-expanded", String(open));
+        menuLabel(open);
+      });
+      menu.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeMenu);
+      });
+
+      var toTop = document.getElementById("toTop");
+
+      function onScroll() {
+        header.classList.toggle("scrolled", window.scrollY > 24);
+        toTop.classList.toggle("show", window.scrollY > 600);
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      toTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
+      });
+
+      var navLinks = document.querySelectorAll(".nav__link");
+      var sectionObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var id = "#" + entry.target.id;
+            navLinks.forEach(function (link) {
+              link.classList.toggle("active", link.getAttribute("href") === id);
+            });
+          });
+        },
+        { rootMargin: "-45% 0px -50% 0px" }
+      );
+      document.querySelectorAll("main section[id]").forEach(function (sec) {
+        sectionObserver.observe(sec);
+      });
+
+      var revealEls = document.querySelectorAll("[data-reveal]");
+      if (prefersReduced) {
+        revealEls.forEach(function (el) { el.classList.add("in-view"); });
+      } else {
+        var revealObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in-view");
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+        );
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
+      }
+
+      var typed = document.getElementById("typed");
+      var roleIndex = 0;
+      var charCount = 0;
+      var deleting = false;
+
+      function clearTypeTimer() {
+        if (typeTimer) {
+          clearTimeout(typeTimer);
+          typeTimer = null;
+        }
+      }
+
+      function startTyping() {
+        clearTypeTimer();
+        if (!typed) return;
+        if (prefersReduced) {
+          typed.textContent = typedRoles[0] || "";
+          return;
+        }
+        roleIndex = 0;
+        charCount = typedRoles[0] ? typedRoles[0].length : 0;
+        deleting = false;
+        (function type() {
+          var word = typedRoles[roleIndex] || "";
+          typed.textContent = word.slice(0, charCount);
+          var delay = deleting ? 26 : 52;
+          if (!deleting && charCount === word.length) {
+            delay = 2200;
+            deleting = true;
+          } else if (deleting && charCount === 0) {
+            deleting = false;
+            roleIndex = (roleIndex + 1) % typedRoles.length;
+            delay = 400;
+          }
+          charCount += deleting ? -1 : 1;
+          typeTimer = setTimeout(type, delay);
+        })();
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "en" && lang !== "sv") lang = "en";
+        currentLang = lang;
+        CVI18n.applyLang(lang, function (roles) {
+          typedRoles = roles.slice();
+          startTyping();
+        });
+      }
+
+      var savedLang = null;
+      try { savedLang = localStorage.getItem("lang"); } catch (e) {}
+      if (savedLang === "sv") {
+        setLanguage("sv");
+      } else {
+        setLanguage("en");
+      }
+
+      document.querySelectorAll(".lang-toggle__btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var lang = btn.getAttribute("data-lang");
+          if (lang && lang !== currentLang) setLanguage(lang);
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var email = btn.dataset.email;
+
+          function done() {
+            var pack = CVI18n.COPY[currentLang] || CVI18n.COPY.en;
+            btn.classList.add("copied");
+            btn.setAttribute("aria-label", pack.contact.copied);
+            setTimeout(function () {
+              btn.classList.remove("copied");
+              btn.setAttribute("aria-label", pack.contact.copy);
+            }, 2000);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(done).catch(function () {
+              fallbackCopy(email); done();
+            });
+          } else {
+            fallbackCopy(email); done();
+          }
+
+          function fallbackCopy(text) {
+            var area = document.createElement("textarea");
+            area.value = text;
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(area);
+          }
+        });
+      });
+
+      document.getElementById("year").textContent = new Date().getFullYear();
+    })();
+  </script>
 </body>
 </html>
