@@ -1210,7 +1210,6 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.
 .to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
 .to-top:hover { transform: translateY(-4px); }
 
-
 /* ══════════════════════ 14. Scroll-reveal system ══════════════════════
    Elements with [data-reveal] start hidden and slide up once the
    IntersectionObserver (in index.html) adds .in-view.

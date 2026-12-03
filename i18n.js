@@ -1,7 +1,15 @@
 /*
   i18n.js — English (default) and Swedish copy for the CV site.
-  HTML marks translatable nodes with data-i18n / data-i18n-html.
-  Call CVI18n.applyLang("en" | "sv") from index.html after the user clicks EN/SV.
+
+  HOW IT WORKS
+  ────────────
+  1. HTML tags translatable text with data-i18n="section.key" (plain text)
+     or data-i18n-html="section.key" (safe HTML snippets).
+  2. COPY.en and COPY.sv hold nested objects — keys match those attributes.
+  3. CVI18n.applyLang("en" | "sv") updates the DOM and saves the choice in localStorage.
+  4. app.js calls applyLang when the user clicks EN/SV.
+
+  ADDING A STRING: duplicate the key under en and sv, then add data-i18n in HTML.
 */
 (function (global) {
   "use strict";
@@ -249,12 +257,18 @@
     }
   };
 
-  function getNested(obj, path) {
-    return path.split(".").reduce(function (o, k) {
-      return o && o[k] !== undefined ? o[k] : null;
-    }, obj);
+  /**
+   * Walks a dot path ("hero.badge") on the language pack object.
+   */
+  function getNested(translationObject, dotPath) {
+    return dotPath.split(".").reduce(function (current, keyName) {
+      return current && current[keyName] !== undefined ? current[keyName] : null;
+    }, translationObject);
   }
 
+  /**
+   * Applies one language pack to every [data-i18n*] node and updates UI chrome.
+   */
   function applyLang(lang, onTypedRoles) {
     var pack = COPY[lang] || COPY.en;
     document.documentElement.lang = lang;

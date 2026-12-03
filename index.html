@@ -22,6 +22,7 @@
 
   NAMING: Block__element — e.g. hero__name, profile-card__avatar (BEM-like).
   i18n:   data-i18n="key" on text; strings live in i18n.js (default language: EN).
+  JS:     i18n.js (copy) + app.js (theme, menu, notices) — no build step required.
   ═══════════════════════════════════════════════════════════════════════
 -->
 <html lang="en">
@@ -355,7 +356,7 @@
                 <div class="bar__track"><span class="bar__fill" style="--value:90%"></span></div>
               </li>
               <li class="bar">
-                <p class="bar__top"><span>PHP (Laravel) &amp; C# / .NET</span><b>88%</b></p>
+                <p class="bar__top"><span>PHP (Laravel)</span><b>88%</b></p>
                 <div class="bar__track"><span class="bar__fill" style="--value:88%"></span></div>
               </li>
               <li class="bar">
@@ -637,207 +638,8 @@
     <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg>
   </button>
 
-  <!-- Translations (EN/SV). Then optional JS: no libraries required. -->
+  <!-- Load order: translations first, then behaviour -->
   <script src="i18n.js"></script>
-  <script>
-    (function () {
-      "use strict";
-
-      var prefersReduced =
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      var root = document.documentElement;
-      var burger = document.getElementById("navToggle");
-      var currentLang = "en";
-      var typedRoles = CVI18n.COPY.en.hero.typed.slice();
-      var typeTimer = null;
-
-      function menuLabel(open) {
-        var pack = CVI18n.COPY[currentLang] || CVI18n.COPY.en;
-        burger.setAttribute("aria-label", open ? pack.menu.close : pack.menu.open);
-      }
-      var themeBtn = document.getElementById("themeToggle");
-      var savedTheme = null;
-      try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
-
-      if (savedTheme) {
-        root.dataset.theme = savedTheme;
-      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        root.dataset.theme = "dark";
-      }
-
-      themeBtn.addEventListener("click", function () {
-        var next = root.dataset.theme === "dark" ? "light" : "dark";
-        root.dataset.theme = next;
-        try { localStorage.setItem("theme", next); } catch (e) {}
-      });
-
-      var header = document.querySelector(".site-header");
-      var menu = document.getElementById("mobileMenu");
-
-      function closeMenu() {
-        header.classList.remove("menu-open");
-        burger.setAttribute("aria-expanded", "false");
-        menuLabel(false);
-      }
-
-      burger.addEventListener("click", function () {
-        var open = header.classList.toggle("menu-open");
-        burger.setAttribute("aria-expanded", String(open));
-        menuLabel(open);
-      });
-      menu.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", closeMenu);
-      });
-
-      var toTop = document.getElementById("toTop");
-
-      function onScroll() {
-        header.classList.toggle("scrolled", window.scrollY > 24);
-        toTop.classList.toggle("show", window.scrollY > 600);
-      }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-
-      toTop.addEventListener("click", function () {
-        window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
-      });
-
-      var navLinks = document.querySelectorAll(".nav__link");
-      var sectionObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting) return;
-            var id = "#" + entry.target.id;
-            navLinks.forEach(function (link) {
-              link.classList.toggle("active", link.getAttribute("href") === id);
-            });
-          });
-        },
-        { rootMargin: "-45% 0px -50% 0px" }
-      );
-      document.querySelectorAll("main section[id]").forEach(function (sec) {
-        sectionObserver.observe(sec);
-      });
-
-      var revealEls = document.querySelectorAll("[data-reveal]");
-      if (prefersReduced) {
-        revealEls.forEach(function (el) { el.classList.add("in-view"); });
-      } else {
-        var revealObserver = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("in-view");
-                revealObserver.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-        );
-        revealEls.forEach(function (el) { revealObserver.observe(el); });
-      }
-
-      var typed = document.getElementById("typed");
-      var roleIndex = 0;
-      var charCount = 0;
-      var deleting = false;
-
-      function clearTypeTimer() {
-        if (typeTimer) {
-          clearTimeout(typeTimer);
-          typeTimer = null;
-        }
-      }
-
-      function startTyping() {
-        clearTypeTimer();
-        if (!typed) return;
-        if (prefersReduced) {
-          typed.textContent = typedRoles[0] || "";
-          return;
-        }
-        roleIndex = 0;
-        charCount = typedRoles[0] ? typedRoles[0].length : 0;
-        deleting = false;
-        (function type() {
-          var word = typedRoles[roleIndex] || "";
-          typed.textContent = word.slice(0, charCount);
-          var delay = deleting ? 26 : 52;
-          if (!deleting && charCount === word.length) {
-            delay = 2200;
-            deleting = true;
-          } else if (deleting && charCount === 0) {
-            deleting = false;
-            roleIndex = (roleIndex + 1) % typedRoles.length;
-            delay = 400;
-          }
-          charCount += deleting ? -1 : 1;
-          typeTimer = setTimeout(type, delay);
-        })();
-      }
-
-      function setLanguage(lang) {
-        if (lang !== "en" && lang !== "sv") lang = "en";
-        currentLang = lang;
-        CVI18n.applyLang(lang, function (roles) {
-          typedRoles = roles.slice();
-          startTyping();
-        });
-      }
-
-      var savedLang = null;
-      try { savedLang = localStorage.getItem("lang"); } catch (e) {}
-      if (savedLang === "sv") {
-        setLanguage("sv");
-      } else {
-        setLanguage("en");
-      }
-
-      document.querySelectorAll(".lang-toggle__btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var lang = btn.getAttribute("data-lang");
-          if (lang && lang !== currentLang) setLanguage(lang);
-        });
-      });
-
-      document.querySelectorAll(".copy-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var email = btn.dataset.email;
-
-          function done() {
-            var pack = CVI18n.COPY[currentLang] || CVI18n.COPY.en;
-            btn.classList.add("copied");
-            btn.setAttribute("aria-label", pack.contact.copied);
-            setTimeout(function () {
-              btn.classList.remove("copied");
-              btn.setAttribute("aria-label", pack.contact.copy);
-            }, 2000);
-          }
-
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(email).then(done).catch(function () {
-              fallbackCopy(email); done();
-            });
-          } else {
-            fallbackCopy(email); done();
-          }
-
-          function fallbackCopy(text) {
-            var area = document.createElement("textarea");
-            area.value = text;
-            area.style.position = "fixed";
-            area.style.opacity = "0";
-            document.body.appendChild(area);
-            area.select();
-            try { document.execCommand("copy"); } catch (e) {}
-            document.body.removeChild(area);
-          }
-        });
-      });
-
-      document.getElementById("year").textContent = new Date().getFullYear();
-    })();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

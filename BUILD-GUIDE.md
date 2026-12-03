@@ -12,8 +12,9 @@
 | 6 | `steps/06-projects-education/` | Projects grid, education, contact + PDF |
 | 7 | `steps/07-complete/` | Full site: icons, EN/SV, dark mode, JS (`i18n.js`) |
 
-`assets/` stays in the project the whole time.  
-`_reference/full/` = same as step 7 (backup).
+`assets/` stays in the project the whole time.
+
+**Finished repo (this version):** root contains `index.html`, `style.css`, `i18n.js`, and `app.js`. See **README.md**.
 
 **Old folders:** `04-sections` and `05-complete` are outdated — use **04-about-skills** and **07-complete** instead.
 
